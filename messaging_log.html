@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message Log</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Press Start 2P", cursive;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #111827, #0f172a 70%, #1d4ed8);
+      color: #f8fafc;
+    }
+
+    .panel {
+      width: min(100%, 860px);
+      margin: 0 auto;
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      padding: 1.5rem;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .muted {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin: 0.3rem 0 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .link-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.8rem 1rem;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      color: #020617;
+      background: #fbbf24;
+    }
+
+    .link-btn {
+      background: #38bdf8;
+      color: white;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .message-card {
+      padding: 1rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .timestamp {
+      font-size: 0.7rem;
+      color: #fde68a;
+      margin-bottom: 0.5rem;
+    }
+
+    .message-text {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #f8fafc;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .password-overlay {
+      display: grid;
+      gap: 0.9rem;
+      padding: 1.2rem;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 0.9rem;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .password-overlay h2 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .password-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      font: inherit;
+      color: #020617;
+      background: #f8fafc;
+    }
+
+    .password-error {
+      min-height: 1rem;
+      margin: 0;
+      color: #fda4af;
+      font-size: 0.7rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1rem; }
+      .panel { padding: 1.1rem; }
+      h1 { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div id="passwordOverlay" class="password-overlay" role="dialog" aria-modal="true">
+      <h2>Protected log</h2>
+      <p class="muted">Enter the password to view saved messages.</p>
+      <form id="passwordForm">
+        <input id="passwordInput" class="password-input" type="password" placeholder="Enter password" autocomplete="current-password" required />
+        <div class="actions">
+          <button type="submit">Unlock</button>
+        </div>
+        <p id="passwordError" class="password-error"></p>
+      </form>
+    </div>
+
+    <div id="protectedContent" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>Saved Messages</h1>
+          <p class="muted">Every message sent from the messaging center appears here.</p>
+        </div>
+        <div class="actions">
+          <a class="link-btn" href="messaging_center.html">Send another message</a>
+          <button id="clearButton" type="button">Clear log</button>
+        </div>
+      </div>
+
+      <div id="messageList" class="message-list"></div>
+    </div>
+  </main>
+
+  <script src="messaging.js"></script>
+  <script>
+    const passwordOverlay = document.getElementById('passwordOverlay');
+    const protectedContent = document.getElementById('protectedContent');
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const passwordError = document.getElementById('passwordError');
+    const messageList = document.getElementById('messageList');
+    const clearButton = document.getElementById('clearButton');
+    const PASSWORD = '125512';
+    const UNLOCK_STORAGE_KEY = 'message-log-unlocked';
+
+    function renderMessages() {
+      const messages = readMessages();
+      if (!messages.length) {
+        messageList.innerHTML = '<div class="empty">No messages have been logged yet.</div>';
+        return;
+      }
+
+      messageList.innerHTML = messages.map((entry) => `
+        <article class="message-card">
+          <div class="timestamp">${formatTimestamp(entry.timestamp)}</div>
+          <p class="message-text">${entry.text}</p>
+        </article>
+      `).join('');
+    }
+
+    function unlockLog() {
+      passwordOverlay.classList.add('hidden');
+      protectedContent.classList.remove('hidden');
+      sessionStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
+      renderMessages();
+    }
+
+    passwordForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (passwordInput.value === PASSWORD) {
+        passwordError.textContent = '';
+        passwordInput.value = '';
+        unlockLog();
+      } else {
+        passwordError.textContent = 'Incorrect password.';
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    });
+
+    clearButton.addEventListener('click', () => {
+      saveMessages([]);
+      renderMessages();
+    });
+
+    if (sessionStorage.getItem(UNLOCK_STORAGE_KEY) === 'true') {
+      unlockLog();
+    }
+  </script>
+</body>
+</html>
