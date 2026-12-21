@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUEST CONTROL CENTER</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080810;
+    color: #eeeeff;
+    font-family: Consolas, monospace;
+    min-height: 100vh;
+}
+
+header {
+    height: 75px;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #25233b;
+    background: #10101b;
+}
+
+.logo {
+    color: #a78bfa;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.status {
+    color: #ffbd59;
+    font-size: 12px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #88889e;
+    margin-bottom: 30px;
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.panel {
+    background: #11111f;
+    border: 1px solid #292641;
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.panel h2 {
+    color: #b69aff;
+    font-size: 15px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.value {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.muted {
+    color: #85859d;
+    font-size: 12px;
+}
+
+.led-preview {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.led {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #333344;
+    border: 2px solid #55556a;
+}
+
+button {
+    background: #8060d9;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    margin: 5px 4px 5px 0;
+    transition: .2s;
+}
+
+button:hover {
+    background: #a78bfa;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.terminal {
+    background: #050508;
+    border: 1px solid #292641;
+    border-radius: 8px;
+    padding: 18px;
+    min-height: 180px;
+    color: #a78bfa;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.terminal-line {
+    margin-bottom: 10px;
+}
+
+.green {
+    color: #55e6a5;
+}
+
+.yellow {
+    color: #ffbd59;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: #55556b;
+    font-size: 11px;
+}
+
+@media(max-width: 700px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    header {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QUEST // CONTROL</div>
+    <div class="status" id="connection">● DISCONNECTED</div>
+</header>
+
+<div class="container">
+
+    <h1>CONTROL CENTER</h1>
+    <p class="subtitle">
+        META QUEST 2 // HARDWARE MANAGEMENT INTERFACE
+    </p>
+
+    <div class="grid">
+
+        <section class="panel">
+            <h2>DEVICE STATUS</h2>
+            <div class="value" id="device">NOT CONNECTED</div>
+            <p class="muted">Headset model: Unknown</p>
+            <p class="muted">ADB connection: Offline</p>
+            <br>
+            <button id="connectBtn">CHECK CONNECTION</button>
+        </section>
+
+        <section class="panel">
+            <h2>BATTERY MONITOR</h2>
+            <div class="value" id="battery">--%</div>
+            <p class="muted">Battery information unavailable</p>
+            <br>
+            <button disabled>REFRESH BATTERY</button>
+        </section>
+
+        <section class="panel">
+            <h2>SYSTEM INFORMATION</h2>
+            <p class="muted">Android version: Unknown</p>
+            <br>
+            <p class="muted">Device: Oculus Quest 2</p>
+            <br>
+            <p class="muted">System access: Not established</p>
+        </section>
+
+        <section class="panel">
+            <h2>LED EXPERIMENTATION</h2>
+            <p class="muted">
+                Experimental status light investigation.
+                Hardware control has not been established.
+            </p>
+
+            <div class="led-preview">
+                <div class="led" style="background:#ff3333"></div>
+                <div class="led" style="background:#3388ff"></div>
+                <div class="led" style="background:#a855f7"></div>
+                <div class="led" style="background:#33ff99"></div>
+            </div>
+
+            <button disabled>RED</button>
+            <button disabled>BLUE</button>
+            <button disabled>PURPLE</button>
+            <button disabled>RGB</button>
+
+            <p class="muted">
+                Controls locked until compatible hardware access is available.
+            </p>
+        </section>
+
+        <section class="panel" style="grid-column:1/-1">
+            <h2>ADB COMMAND TERMINAL</h2>
+
+            <div class="terminal" id="terminal">
+                <div class="terminal-line green">
+                    QUEST CONTROL CENTER v1.0
+                </div>
+                <div class="terminal-line">
+                    Initializing dashboard...
+                </div>
+                <div class="terminal-line yellow">
+                    Waiting for Windows companion application.
+                </div>
+                <div class="terminal-line">
+                    Hardware commands are currently disabled.
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<footer>
+    QUEST CONTROL CENTER // PRIVATE DEVELOPMENT PROJECT
+    <br><br>
+    IAMCALLEDCHARLIE.COM
+</footer>
+
+<script>
+const terminal = document.getElementById("terminal");
+const connection = document.getElementById("connection");
+const device = document.getElementById("device");
+
+function log(message, color = "") {
+    const line = document.createElement("div");
+    line.className = "terminal-line " + color;
+    line.textContent = "> " + message;
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+document.getElementById("connectBtn").addEventListener("click", async () => {
+    log("Checking local companion application...");
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8765/status",
+            { signal: AbortSignal.timeout(2500) }
+        );
+
+        if (!response.ok) throw new Error("Companion unavailable");
+
+        const data = await response.json();
+
+        if (data.connected) {
+            connection.textContent = "● CONNECTED";
+            connection.style.color = "#55e6a5";
+            device.textContent = "CONNECTED";
+            log("Companion connected successfully.", "green");
+        } else {
+            connection.textContent = "● HEADSET OFFLINE";
+            log("Companion running; headset not authorized.", "yellow");
+        }
+
+    } catch (error) {
+        connection.textContent = "● DISCONNECTED";
+        connection.style.color = "#ffbd59";
+        device.textContent = "NOT CONNECTED";
+        log("No companion detected on localhost:8765.", "yellow");
+    }
+});
+</script>
+
+</body>
+</html>
